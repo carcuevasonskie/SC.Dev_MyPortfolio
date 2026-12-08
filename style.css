@@ -98,6 +98,18 @@ body.bright-mode .contact-item strong {
     color: #172033;
 }
 
+body.bright-mode .form-status[data-state="success"] {
+    color: #166534;
+}
+
+body.bright-mode .form-status[data-state="error"] {
+    color: #b91c1c;
+}
+
+body.bright-mode .form-status[data-state="sending"] {
+    color: #475569;
+}
+
 body.bright-mode .nav-toggle {
     background: rgba(255, 255, 255, 0.8);
 }
