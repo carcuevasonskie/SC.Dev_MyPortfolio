@@ -23,14 +23,23 @@ const setTheme = (isBright) => {
     }
 };
 
-const savedTheme = localStorage.getItem('portfolio-theme');
+let savedTheme = null;
+try {
+    savedTheme = localStorage.getItem('portfolio-theme');
+} catch (error) {
+    console.warn('The saved portfolio theme could not be read:', error);
+}
 setTheme(savedTheme === 'bright');
 
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
         const isBright = !document.body.classList.contains('bright-mode');
         setTheme(isBright);
-        localStorage.setItem('portfolio-theme', isBright ? 'bright' : 'dark');
+        try {
+            localStorage.setItem('portfolio-theme', isBright ? 'bright' : 'dark');
+        } catch (error) {
+            console.warn('The portfolio theme preference could not be saved:', error);
+        }
     });
 }
 
@@ -128,20 +137,40 @@ if (contactForm) {
 
         try {
             const formData = new FormData(contactForm);
+            formData.set('access_key', accessKey);
             formData.set('name', String(formData.get('name') || '').trim());
             const email = String(formData.get('email') || '').trim();
             formData.set('email', email);
             formData.set('replyto', email);
+            formData.set('subject', String(formData.get('subject') || '').trim());
             formData.set('message', String(formData.get('message') || '').trim());
 
             const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
                 body: formData
             });
-            const result = await response.json();
+            const responseBody = await response.text();
+            let result;
 
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Web3Forms submission failed.');
+            try {
+                result = JSON.parse(responseBody);
+            } catch (error) {
+                console.error('Web3Forms returned an unreadable response:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    responseBody,
+                    error
+                });
+                throw new Error('Web3Forms returned an invalid response.');
+            }
+
+            if (!response.ok || result.success !== true) {
+                console.error('Web3Forms rejected the contact form submission:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    response: result
+                });
+                throw new Error(result.message || `Request failed with status ${response.status}.`);
             }
 
             if (statusMessage) {
@@ -150,7 +179,7 @@ if (contactForm) {
             }
             contactForm.reset();
         } catch (error) {
-            console.error('Web3Forms failed to send the contact form message:', error);
+            console.error('Contact form submission failed:', error.message, error);
             if (statusMessage) {
                 statusMessage.textContent = 'Something went wrong. Please try again later.';
                 statusMessage.dataset.state = 'error';
