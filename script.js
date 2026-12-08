@@ -6,6 +6,14 @@ const statusMessage = document.querySelector('.form-status');
 const yearSpan = document.getElementById('year');
 const themeToggle = document.querySelector('.theme-toggle');
 const themeToggleText = document.querySelector('.theme-toggle-text');
+const emailJsConfig = {
+    // Replace these with the Public Key, Service ID, and Template ID from your EmailJS account.
+    // Configure the EmailJS template to send to your Gmail and use {{name}}, {{email}},
+    // {{subject}}, and {{message}} for the visitor's details.
+    serviceId: 'YOUR_EMAILJS_SERVICE_ID',
+    templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
+    publicKey: 'YOUR_EMAILJS_PUBLIC_KEY'
+};
 
 const setTheme = (isBright) => {
     document.body.classList.toggle('bright-mode', isBright);
@@ -75,29 +83,89 @@ window.addEventListener('scroll', updateActiveLink);
 updateActiveLink();
 
 if (contactForm) {
-    contactForm.addEventListener('submit', (event) => {
+    contactForm.addEventListener('submit', async (event) => {
         event.preventDefault();
 
-        const name = document.getElementById('name').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const message = document.getElementById('message').value.trim();
+        const nameField = contactForm.elements.namedItem('name');
+        const emailField = contactForm.elements.namedItem('email');
+        const subjectField = contactForm.elements.namedItem('subject');
+        const messageField = contactForm.elements.namedItem('message');
+        const submitButton = contactForm.querySelector('button[type="submit"]');
+        const buttonLabel = submitButton && submitButton.querySelector('.button-label');
 
-        if (!name || !email || !message) {
+        if (!contactForm.reportValidity()) {
+            return;
+        }
+
+        const templateParams = {
+            name: nameField.value.trim(),
+            email: emailField.value.trim(),
+            subject: subjectField.value.trim(),
+            message: messageField.value.trim()
+        };
+
+        if (Object.values(templateParams).some((value) => !value)) {
             if (statusMessage) {
-                statusMessage.textContent = 'Please fill all fields before sending your message.';
-                statusMessage.style.color = '#fca5a5';
+                statusMessage.textContent = 'Please fill in all fields before sending your message.';
+                statusMessage.dataset.state = 'error';
+            }
+            return;
+        }
+
+        const configIsMissing = Object.values(emailJsConfig).some(
+            (value) => value.startsWith('YOUR_EMAILJS_')
+        );
+
+        if (configIsMissing || !window.emailjs) {
+            if (statusMessage) {
+                statusMessage.textContent = 'The contact form is not configured yet. Please email me directly at carcuevasonskie@gmail.com.';
+                statusMessage.dataset.state = 'error';
             }
             return;
         }
 
         if (statusMessage) {
-            statusMessage.textContent = `Opening your email app, ${name}...`;
-            statusMessage.style.color = '#86efac';
+            statusMessage.textContent = 'Sending your message...';
+            statusMessage.dataset.state = 'sending';
         }
 
-        const subject = encodeURIComponent(`Portfolio message from ${name}`);
-        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-        window.location.href = `mailto:carcuevasonskie@gmail.com?subject=${subject}&body=${body}`;
-        contactForm.reset();
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+        }
+        if (buttonLabel) {
+            buttonLabel.textContent = 'Sending...';
+        }
+        contactForm.setAttribute('aria-busy', 'true');
+
+        try {
+            await window.emailjs.send(
+                emailJsConfig.serviceId,
+                emailJsConfig.templateId,
+                templateParams,
+                { publicKey: emailJsConfig.publicKey }
+            );
+
+            if (statusMessage) {
+                statusMessage.textContent = `Thanks, ${templateParams.name}! Your message has been sent.`;
+                statusMessage.dataset.state = 'success';
+            }
+            contactForm.reset();
+        } catch (error) {
+            console.error('EmailJS failed to send the contact form message:', error);
+            if (statusMessage) {
+                statusMessage.textContent = 'Sorry, your message could not be sent. Please try again or email me directly at carcuevasonskie@gmail.com.';
+                statusMessage.dataset.state = 'error';
+            }
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.removeAttribute('aria-busy');
+            }
+            if (buttonLabel) {
+                buttonLabel.textContent = 'Send Message';
+            }
+            contactForm.removeAttribute('aria-busy');
+        }
     });
 }
