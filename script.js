@@ -1,18 +1,12 @@
 const navToggle = document.querySelector('.nav-toggle');
 const navLinks = document.querySelector('.nav-links');
 const sections = document.querySelectorAll('section[id]');
-const contactForm = document.getElementById('contactForm');
+const contactForm = document.getElementById('contact-form');
 const statusMessage = document.querySelector('.form-status');
 const yearSpan = document.getElementById('year');
 const themeToggle = document.querySelector('.theme-toggle');
 const themeToggleText = document.querySelector('.theme-toggle-text');
-const emailJsConfig = {
-    // Replace these IDs with values from EmailJS. Set the template's recipient to your
-    // Gmail address and its Reply-To field to {{reply_to}} in the EmailJS dashboard.
-    serviceId: 'YOUR_EMAILJS_SERVICE_ID',
-    templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
-    publicKey: 'YOUR_EMAILJS_PUBLIC_KEY'
-};
+const web3FormsAccessKey = 'YOUR_WEB3FORMS_ACCESS_KEY';
 
 const setTheme = (isBright) => {
     document.body.classList.toggle('bright-mode', isBright);
@@ -91,10 +85,6 @@ if (contactForm) {
             return;
         }
 
-        const nameField = contactForm.elements.namedItem('name');
-        const emailField = contactForm.elements.namedItem('email');
-        const subjectField = contactForm.elements.namedItem('subject');
-        const messageField = contactForm.elements.namedItem('message');
         const submitButton = contactForm.querySelector('button[type="submit"]');
         const buttonLabel = submitButton && submitButton.querySelector('.button-label');
 
@@ -102,15 +92,9 @@ if (contactForm) {
             return;
         }
 
-        const templateParams = {
-            name: nameField.value.trim(),
-            email: emailField.value.trim(),
-            reply_to: emailField.value.trim(),
-            subject: subjectField.value.trim(),
-            message: messageField.value.trim()
-        };
-
-        if (Object.values(templateParams).some((value) => !value)) {
+        const requiredFields = contactForm.querySelectorAll('[required]');
+        const hasBlankRequiredField = Array.from(requiredFields).some((field) => !field.value.trim());
+        if (hasBlankRequiredField) {
             if (statusMessage) {
                 statusMessage.textContent = 'Please fill in all fields before sending your message.';
                 statusMessage.dataset.state = 'error';
@@ -118,12 +102,9 @@ if (contactForm) {
             return;
         }
 
-        const configIsMissing = Object.values(emailJsConfig).some((value) =>
-            value.startsWith('YOUR_EMAILJS_')
-        );
-        if (configIsMissing || !window.emailjs || typeof window.emailjs.send !== 'function') {
+        if (web3FormsAccessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
             if (statusMessage) {
-                statusMessage.textContent = 'The contact form is not configured yet. Please try again later.';
+                statusMessage.textContent = 'Something went wrong. Please try again later.';
                 statusMessage.dataset.state = 'error';
             }
             return;
@@ -131,7 +112,7 @@ if (contactForm) {
 
         isSending = true;
         if (statusMessage) {
-            statusMessage.textContent = 'Sending your message...';
+            statusMessage.textContent = 'Sending...';
             statusMessage.dataset.state = 'sending';
         }
 
@@ -145,22 +126,32 @@ if (contactForm) {
         contactForm.setAttribute('aria-busy', 'true');
 
         try {
-            await window.emailjs.send(
-                emailJsConfig.serviceId,
-                emailJsConfig.templateId,
-                templateParams,
-                { publicKey: emailJsConfig.publicKey }
-            );
+            const formData = new FormData(contactForm);
+            formData.set('access_key', web3FormsAccessKey);
+            formData.set('name', formData.get('name').trim());
+            formData.set('email', formData.get('email').trim());
+            formData.set('subject', formData.get('subject').trim());
+            formData.set('message', formData.get('message').trim());
+
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Web3Forms submission failed.');
+            }
 
             if (statusMessage) {
-                statusMessage.textContent = 'Message sent successfully!';
+                statusMessage.textContent = 'Your message has been sent successfully!';
                 statusMessage.dataset.state = 'success';
             }
             contactForm.reset();
         } catch (error) {
-            console.error('EmailJS failed to send the contact form message:', error);
+            console.error('Web3Forms failed to send the contact form message:', error);
             if (statusMessage) {
-                statusMessage.textContent = 'Sorry, your message could not be sent. Please try again later.';
+                statusMessage.textContent = 'Something went wrong. Please try again later.';
                 statusMessage.dataset.state = 'error';
             }
         } finally {
