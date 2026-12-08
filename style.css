@@ -39,6 +39,7 @@ body.bright-mode footer {
 
 body.bright-mode .logo,
 body.bright-mode .hero h1,
+body.bright-mode .hero-meta strong,
 body.bright-mode .section-title h2,
 body.bright-mode .about-text h3,
 body.bright-mode .skill-name,
@@ -54,6 +55,7 @@ body.bright-mode .nav-links a {
 }
 
 body.bright-mode .hero-text > p:not(.intro),
+body.bright-mode .hero-meta span,
 body.bright-mode .about-text p,
 body.bright-mode .about-info span,
 body.bright-mode .education-card p,
@@ -75,7 +77,7 @@ body.bright-mode .education-card,
 body.bright-mode .project-card,
 body.bright-mode .contact-form,
 body.bright-mode .hero-meta div {
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(64, 98, 177, 0.12);
     border-color: rgba(15, 23, 42, 0.12);
 }
 
