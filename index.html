@@ -396,7 +396,7 @@
             </div>
 
 
-            <form class="contact-form" id="contactForm">
+            <form class="contact-form" id="contact-form">
 
                 <label for="name">Full Name</label>
                 <input
@@ -433,6 +433,8 @@
                     placeholder="Enter your message"
                     required
                 ></textarea>
+
+                <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display: none;">
 
                 <button type="submit" class="btn">
                     <span class="button-label">Send Message</span>
@@ -472,7 +474,6 @@
 
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="script.js"></script>
 
 </body>
