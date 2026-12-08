@@ -1,12 +1,11 @@
 const navToggle = document.querySelector('.nav-toggle');
 const navLinks = document.querySelector('.nav-links');
 const sections = document.querySelectorAll('section[id]');
-const contactForm = document.getElementById('contact-form');
-const statusMessage = document.querySelector('.form-status');
+const contactForm = document.getElementById('form');
+const statusMessage = document.getElementById('form-status');
 const yearSpan = document.getElementById('year');
 const themeToggle = document.querySelector('.theme-toggle');
 const themeToggleText = document.querySelector('.theme-toggle-text');
-const web3FormsAccessKey = 'YOUR_WEB3FORMS_ACCESS_KEY';
 
 const setTheme = (isBright) => {
     document.body.classList.toggle('bright-mode', isBright);
@@ -102,14 +101,6 @@ if (contactForm) {
             return;
         }
 
-        if (web3FormsAccessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-            if (statusMessage) {
-                statusMessage.textContent = 'Something went wrong. Please try again later.';
-                statusMessage.dataset.state = 'error';
-            }
-            return;
-        }
-
         isSending = true;
         if (statusMessage) {
             statusMessage.textContent = 'Sending...';
@@ -127,11 +118,16 @@ if (contactForm) {
 
         try {
             const formData = new FormData(contactForm);
-            formData.set('access_key', web3FormsAccessKey);
-            formData.set('name', formData.get('name').trim());
-            formData.set('email', formData.get('email').trim());
-            formData.set('subject', formData.get('subject').trim());
-            formData.set('message', formData.get('message').trim());
+            const accessKey = String(formData.get('access_key') || '').trim();
+            if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+                throw new Error('Add your Web3Forms access key to the contact form.');
+            }
+
+            formData.set('name', String(formData.get('name') || '').trim());
+            const email = String(formData.get('email') || '').trim();
+            formData.set('email', email);
+            formData.set('replyto', email);
+            formData.set('message', String(formData.get('message') || '').trim());
 
             const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
