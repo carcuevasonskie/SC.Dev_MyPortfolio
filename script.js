@@ -101,6 +101,16 @@ if (contactForm) {
             return;
         }
 
+        const accessKeyField = contactForm.querySelector('[name="access_key"]');
+        const accessKey = accessKeyField ? accessKeyField.value.trim() : '';
+        if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+            if (statusMessage) {
+                statusMessage.textContent = 'Contact form setup is incomplete. Add your Web3Forms access key in index.html.';
+                statusMessage.dataset.state = 'error';
+            }
+            return;
+        }
+
         isSending = true;
         if (statusMessage) {
             statusMessage.textContent = 'Sending...';
@@ -118,11 +128,6 @@ if (contactForm) {
 
         try {
             const formData = new FormData(contactForm);
-            const accessKey = String(formData.get('access_key') || '').trim();
-            if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-                throw new Error('Add your Web3Forms access key to the contact form.');
-            }
-
             formData.set('name', String(formData.get('name') || '').trim());
             const email = String(formData.get('email') || '').trim();
             formData.set('email', email);
