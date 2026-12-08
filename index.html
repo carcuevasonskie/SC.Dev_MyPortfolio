@@ -396,7 +396,9 @@
             </div>
 
 
-            <form class="contact-form" id="contact-form">
+            <form class="contact-form" id="form">
+                <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+                <input type="hidden" name="subject" value="New Message from Portfolio Website">
 
                 <label for="name">Full Name</label>
                 <input
@@ -416,15 +418,6 @@
                     required
                 >
 
-                <label for="subject">Subject</label>
-                <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    placeholder="What is your message about?"
-                    required
-                >
-
                 <label for="message">Your Message</label>
                 <textarea
                     id="message"
@@ -441,7 +434,7 @@
                     <span class="form-spinner" aria-hidden="true"></span>
                 </button>
 
-                <p class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                <p id="form-status" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
             </form>
 
