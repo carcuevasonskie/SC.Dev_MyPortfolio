@@ -7,9 +7,8 @@ const yearSpan = document.getElementById('year');
 const themeToggle = document.querySelector('.theme-toggle');
 const themeToggleText = document.querySelector('.theme-toggle-text');
 const emailJsConfig = {
-    // Replace these with the Public Key, Service ID, and Template ID from your EmailJS account.
-    // Configure the EmailJS template to send to your Gmail and use {{name}}, {{email}},
-    // {{subject}}, and {{message}} for the visitor's details.
+    // Replace these IDs with values from EmailJS. Set the template's recipient to your
+    // Gmail address and its Reply-To field to {{reply_to}} in the EmailJS dashboard.
     serviceId: 'YOUR_EMAILJS_SERVICE_ID',
     templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
     publicKey: 'YOUR_EMAILJS_PUBLIC_KEY'
@@ -83,8 +82,14 @@ window.addEventListener('scroll', updateActiveLink);
 updateActiveLink();
 
 if (contactForm) {
+    let isSending = false;
+
     contactForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+
+        if (isSending) {
+            return;
+        }
 
         const nameField = contactForm.elements.namedItem('name');
         const emailField = contactForm.elements.namedItem('email');
@@ -100,6 +105,7 @@ if (contactForm) {
         const templateParams = {
             name: nameField.value.trim(),
             email: emailField.value.trim(),
+            reply_to: emailField.value.trim(),
             subject: subjectField.value.trim(),
             message: messageField.value.trim()
         };
@@ -112,27 +118,18 @@ if (contactForm) {
             return;
         }
 
-        const configIsMissing = Object.values(emailJsConfig).some(
-            (value) => value.startsWith('YOUR_EMAILJS_')
+        const configIsMissing = Object.values(emailJsConfig).some((value) =>
+            value.startsWith('YOUR_EMAILJS_')
         );
-
-        if (configIsMissing || !window.emailjs) {
+        if (configIsMissing || !window.emailjs || typeof window.emailjs.send !== 'function') {
             if (statusMessage) {
-                statusMessage.textContent = 'Your email app should open with your message ready. Send it there to complete delivery. If it does not open, email me directly at carcuevasonskie@gmail.com.';
-                statusMessage.removeAttribute('data-state');
+                statusMessage.textContent = 'The contact form is not configured yet. Please try again later.';
+                statusMessage.dataset.state = 'error';
             }
-
-            const emailSubject = `Portfolio contact: ${templateParams.subject}`;
-            const emailBody = [
-                `Name: ${templateParams.name}`,
-                `Email: ${templateParams.email}`,
-                '',
-                templateParams.message
-            ].join('\n');
-            window.location.href = `mailto:carcuevasonskie@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
             return;
         }
 
+        isSending = true;
         if (statusMessage) {
             statusMessage.textContent = 'Sending your message...';
             statusMessage.dataset.state = 'sending';
@@ -156,17 +153,18 @@ if (contactForm) {
             );
 
             if (statusMessage) {
-                statusMessage.textContent = `Thanks, ${templateParams.name}! Your message has been sent.`;
+                statusMessage.textContent = 'Message sent successfully!';
                 statusMessage.dataset.state = 'success';
             }
             contactForm.reset();
         } catch (error) {
             console.error('EmailJS failed to send the contact form message:', error);
             if (statusMessage) {
-                statusMessage.textContent = 'Sorry, your message could not be sent. Please try again or email me directly at carcuevasonskie@gmail.com.';
+                statusMessage.textContent = 'Sorry, your message could not be sent. Please try again later.';
                 statusMessage.dataset.state = 'error';
             }
         } finally {
+            isSending = false;
             if (submitButton) {
                 submitButton.disabled = false;
                 submitButton.removeAttribute('aria-busy');
