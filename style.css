@@ -998,6 +998,33 @@ body.bright-mode .theme-toggle {
     backdrop-filter: blur(10px);
 }
 
+.contact-form button:disabled {
+    cursor: wait;
+    opacity: 0.75;
+}
+
+.form-spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    margin-left: 9px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: form-spinner-rotate 0.7s linear infinite;
+}
+
+.contact-form[aria-busy="true"] .form-spinner {
+    display: inline-block;
+}
+
+@keyframes form-spinner-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .contact-form label {
     display: block;
 
@@ -1051,8 +1078,19 @@ body.bright-mode .theme-toggle {
 .form-status {
     margin-top: 15px;
     min-height: 20px;
-    color: #86efac;
     font-weight: 600;
+}
+
+.form-status[data-state="success"] {
+    color: #86efac;
+}
+
+.form-status[data-state="error"] {
+    color: #fca5a5;
+}
+
+.form-status[data-state="sending"] {
+    color: #94a3b8;
 }
 
 
