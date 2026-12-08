@@ -118,9 +118,18 @@ if (contactForm) {
 
         if (configIsMissing || !window.emailjs) {
             if (statusMessage) {
-                statusMessage.textContent = 'The contact form is not configured yet. Please email me directly at carcuevasonskie@gmail.com.';
-                statusMessage.dataset.state = 'error';
+                statusMessage.textContent = 'Your email app should open with your message ready. Send it there to complete delivery. If it does not open, email me directly at carcuevasonskie@gmail.com.';
+                statusMessage.removeAttribute('data-state');
             }
+
+            const emailSubject = `Portfolio contact: ${templateParams.subject}`;
+            const emailBody = [
+                `Name: ${templateParams.name}`,
+                `Email: ${templateParams.email}`,
+                '',
+                templateParams.message
+            ].join('\n');
+            window.location.href = `mailto:carcuevasonskie@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
             return;
         }
 
