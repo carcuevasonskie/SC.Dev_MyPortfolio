@@ -82,7 +82,7 @@
         </div>
 
         <div class="hero-image">
-            <img src="sons.jpg" alt="Photo of Sonny N. Carcueva">
+            <img src="sons.jpg" alt="Photo of Sonny N. Carcueva" fetchpriority="high">
         </div>
 
     </section>
@@ -281,69 +281,68 @@
 
         <div class="projects-container">
 
-            <div class="project-card">
+            <article class="project-card">
+                <div class="project-image project-slider" data-project-slider data-project="bhms" role="region" aria-label="Barangay Health Management System screenshots">
+                    <div class="project-slider-viewport">
+                        <img
+                            class="project-slide is-current"
+                            src="BHMS - LOGIN.png"
+                            alt="Barangay Health Management System login screen"
+                        >
+                        <img class="project-slide project-slide-incoming" alt="" aria-hidden="true">
+                    </div>
 
-                <div class="project-image">
-                    <img src="barangay-health-system.png" alt="Barangay Health Management System dashboard">
+                    <button class="project-slider-button project-slider-back" type="button" aria-label="Back to previous screenshot">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                    </button>
+                    <button class="project-slider-button project-slider-next" type="button" aria-label="Next screenshot">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                    </button>
                 </div>
+
+                <div class="project-slider-dots" aria-label="Choose a screenshot"></div>
 
                 <div class="project-content">
                     <h3>Barangay Health Management System</h3>
 
                     <p>
-                        A health records management dashboard for a barangay.
-                        It provides quick access to patient information, medical
-                        records, inventory, reports, and user management.
+                        A web-based system for organizing health records and
+                        supporting the delivery of services to the barangay community.
                     </p>
+                </div>
+            </article>
 
-                   
+            <article class="project-card">
+                <div class="project-image project-slider" data-project-slider data-project="agriscope" role="region" aria-label="AgriScope project screenshots">
+                    <div class="project-slider-viewport">
+                        <img
+                            class="project-slide is-current"
+                            src="agriscopeLOGIN.PNG"
+                            alt="AgriScope user login screen"
+                        >
+                        <img class="project-slide project-slide-incoming" alt="" aria-hidden="true">
+                    </div>
+
+                    <button class="project-slider-button project-slider-back" type="button" aria-label="Back to previous screenshot">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                    </button>
+                    <button class="project-slider-button project-slider-next" type="button" aria-label="Next screenshot">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                    </button>
                 </div>
 
-            </div>
-
-
-            <div class="project-card">
-
-                <div class="project-image project-two">
-                    <img src="edutrack.png" alt="EduTrack360 student dashboard">
-                </div>
+                <div class="project-slider-dots" aria-label="Choose a screenshot"></div>
 
                 <div class="project-content">
-                    <h3>EduTrack360 Student Dashboard</h3>
+                    <h3>AgriScope Agricultural Dashboard</h3>
 
                     <p>
-                        A student tracking dashboard that summarizes total
-                        students, attendance, grades, and recent academic
-                        activity through clear cards and visual reports.
+                        A municipal agricultural office dashboard for managing
+                        farmer records, farm production, interventions, GIS
+                        mapping, and administrative updates.
                     </p>
-
-                
                 </div>
-
-            </div>
-
-
-            <div class="project-card">
-
-                <div class="project-image project-three">
-                    <img src="rentacar-dashboard.png" alt="RentaCar vehicle rental dashboard">
-                </div>
-
-                <div class="project-content">
-                    <h3>RentaCar Vehicle Rental Dashboard</h3>
-
-                    <p>
-                        A vehicle rental interface where users can browse
-                        available cars by category, review vehicle details,
-                        and start a booking with a delivery option.
-                    </p>
-
-                  
-                </div>
-
-            </div>
-
-           
+            </article>
 
         </div>
 
